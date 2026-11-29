@@ -3,9 +3,13 @@
 /* touch devices: hide keybind settings */
 @media (pointer:coarse){.mc-keybinds{display:none!important}}
 
-/* スマホ: レシピブックとインベントリを1画面にまとめる */
+/* インベントリ: PCと同じ横並び (左レシピ / 右インベントリ) で画面内に収める */
+.mc-recipepanel>div.grid{max-height:min(430px,calc(94vh - 130px))!important}
 @media (pointer:coarse){
-  .mc-invwrap{gap:0!important}
-  .mc-recipepanel{width:auto!important;border-bottom:none!important;box-shadow:inset 0 0 0 2px #c6c6c6!important}
-  .mc-invpanel{border-top:none!important}
+  .mc-invwrap{max-height:96vh}
+  .mc-recipepanel{width:min(300px,38vw)!important}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  .mc-invwrap{flex-direction:column!important;overflow-y:auto!important}
+  .mc-recipepanel{width:auto!important}
 }
