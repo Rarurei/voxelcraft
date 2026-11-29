@@ -14,3 +14,4 @@
 .mc-invwrap{overflow-x:hidden}
 
 .mc-scroll{-webkit-overflow-scrolling:touch;transform:translateZ(0);backface-visibility:hidden}.mc-scroll button{touch-action:pan-y}
+.mc-titlebg{animation:mc-titlepan 46s ease-in-out infinite alternate;transform:scale(1.14)}@keyframes mc-titlepan{from{transform:scale(1.14) translateX(-1.6%)}to{transform:scale(1.14) translateX(1.6%)}}
