@@ -6,11 +6,8 @@
 /* インベントリ: PCと同じ横並び (左レシピ / 右インベントリ) で画面内に収める */
 .mc-recipepanel>div.grid{max-height:min(430px,calc(94vh - 130px))!important}
 .mc-invwrap{transform:scale(0.9)}
+.mc-recipepanel{width:auto!important}
 @media (pointer:coarse){
   .mc-invwrap{max-height:96vh}
-  .mc-recipepanel{width:min(330px,40vw)!important}
-}
-@media (pointer:coarse) and (orientation:portrait){
-  .mc-invwrap{flex-direction:column!important;overflow-y:auto!important}
-  .mc-recipepanel{width:auto!important}
+  .mc-recipepanel>div.grid{max-height:20vh!important}
 }
