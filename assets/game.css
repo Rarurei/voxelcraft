@@ -20,3 +20,5 @@
 @keyframes mcUltFlash{0%{opacity:0}12%{opacity:1}70%{opacity:.9}100%{opacity:0}}
 .mc-ultline{height:3px;background:linear-gradient(90deg,transparent,#ffd24d,#fff,#ffd24d,transparent);animation:mcUltLine 2.4s ease-out forwards}
 @keyframes mcUltLine{0%{transform:scaleX(0);opacity:0}16%{transform:scaleX(1);opacity:1}75%{opacity:1}100%{transform:scaleX(1.06);opacity:0}}
+.ending-credits{animation-duration:18s}
+@media (prefers-reduced-motion:reduce){.ending-credits{animation-duration:200s}}
