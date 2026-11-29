@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the artifact's routes and 404s. -->
+    <link rel="icon" href="data:," />
+    <title>ボクセルクラフト</title>
+    <link rel="stylesheet" href="assets/game.css" />
+    <script>
+      // HTML版のための保存先シム:
+      // 元のゲームはサーバーのアクション (POST ./actions) にワールドと
+      // 設定を保存していた。ここでは同じ呼び出し形式のまま、保存先だけを
+      // この端末の IndexedDB に置き換える (再読み込み・再訪問後も残る)。
+      // ゲーム本体のコード・見た目・動作は元のビルドそのままで、
+      // 一切変更していない。
+      (function () {
+        var nativeFetch = window.fetch.bind(window);
+        var worlds = new Map();
+        var saves = new Map();
+        var settingsData = null;
+        var nextId = 1;
+        // ---- IndexedDB 永続化 (DBが使えない環境ではメモリのみで動く) ----
+        var DB_NAME = "voxelcraft-html-saves";
+        var STORE = "kv";
+        var dbPromise = null;
+        function openDb() {
+          if (dbPromise) return dbPromise;
+          dbPromise = new Promise(function (resolve) {
+            if (!window.indexedDB) { resolve(null); return; }
+            var req;
+            try { req = indexedDB.open(DB_NAME, 1); } catch (e) { resolve(null); return; }
+            req.onupgradeneeded = function () {
+              if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { resolve(null); };
+            req.onblocked = function () { resolve(null); };
+          });
+          return dbPromise;
+        }
+        function idbGet(key) {
+          return openDb().then(function (db) {
+            if (!db) return undefined;
+            return new Promise(function (resolve) {
+              var req;
+              try { req = db.transaction(STORE, "readonly").objectStore(STORE).get(key); }
+              catch (e) { resolve(undefined); return; }
+              req.onsuccess = function () { resolve(req.result); };
+              req.onerror = function () { resolve(undefined); };
+            });
+          });
+        }
+        function idbSet(key, value) {
+          return openDb().then(function (db) {
+            if (!db) return;
+            try { db.transaction(STORE, "readwrite").objectStore(STORE).put(value, key); }
+            catch (e) { /* 保存できなくてもゲームは続行する */ }
+          });
+        }
+        var loadPromise = null;
+        function ensureLoaded() {
+          if (loadPromise) return loadPromise;
+          loadPromise = idbGet("store-v1").then(function (stored) {
+            if (stored && typeof stored === "object") {
+              try {
+                (stored.worlds || []).forEach(function (w) { worlds.set(w.id, w); });
+                Object.keys(stored.saves || {}).forEach(function (k) { saves.set(Number(k), stored.saves[k]); });
+                settingsData = typeof stored.settings === "string" ? stored.settings : null;
+                if (Number.isInteger(stored.nextId) && stored.nextId > 0) nextId = stored.nextId;
+              } catch (e) { /* 壊れた保存データは無視して新規に始める */ }
+            }
+          });
+          return loadPromise;
+        }
+        function persist() {
+          var savesObj = {};
+          saves.forEach(function (v, k) { savesObj[k] = v; });
+          idbSet("store-v1", {
+            worlds: Array.from(worlds.values()),
+            saves: savesObj,
+            settings: settingsData,
+            nextId: nextId,
+          });
+        }
+        var MODES = ["survival", "creative"];
+        var DIFFS = ["peaceful", "easy", "normal", "hard"];
+        function nowISO() { return new Date().toISOString(); }
+        function rowOut(r) {
+          return {
+            id: r.id, name: r.name, seed: r.seed, mode: r.mode,
+            difficulty: r.difficulty, created_at: r.created_at, updated_at: r.updated_at,
+          };
+        }
+        function ok(data) {
+          return new Response(JSON.stringify({ data: data }), {
+            status: 200, headers: { "content-type": "application/json" },
+          });
+        }
+        function fail(message) {
+          return new Response(JSON.stringify({ error: message }), {
+            status: 400, headers: { "content-type": "application/json" },
+          });
+        }
+        function handle(action, args) {
+          args = args || {};
+          switch (action) {
+            case "listWorlds":
+              return ok({
+                worlds: Array.from(worlds.values())
+                  .sort(function (a, b) { return b.updated_at.localeCompare(a.updated_at); })
+                  .map(rowOut),
+              });
+            case "createWorld": {
+              var name = typeof args.name === "string" ? args.name.trim() : "";
+              if (!name || name.length > 40) return fail("ワールド名が不正です");
+              if (!Number.isInteger(args.seed)) return fail("シード値が不正です");
+              if (MODES.indexOf(args.mode) < 0 || DIFFS.indexOf(args.difficulty) < 0) return fail("設定が不正です");
+              var id = nextId++;
+              var t = nowISO();
+              worlds.set(id, {
+                id: id, name: name, seed: args.seed, mode: args.mode,
+                difficulty: args.difficulty, created_at: t, updated_at: t,
+              });
+              persist();
+              return ok({ id: id });
+            }
+            case "updateWorldSettings": {
+              var w = worlds.get(args.id);
+              if (w) {
+                if (MODES.indexOf(args.mode) >= 0) w.mode = args.mode;
+                if (DIFFS.indexOf(args.difficulty) >= 0) w.difficulty = args.difficulty;
+                persist();
+              }
+              return ok({ ok: true });
+            }
+            case "deleteWorld":
+              worlds.delete(args.id);
+              saves.delete(args.id);
+              persist();
+              return ok({ ok: true });
+            case "getSettings":
+              return ok({ data: settingsData });
+            case "saveSettings":
+              if (typeof args.data !== "string") return fail("設定データが不正です");
+              settingsData = args.data;
+              persist();
+              return ok({ ok: true });
+            case "loadSave":
+              return ok({ data: saves.has(args.worldId) ? saves.get(args.worldId) : null });
+            case "saveGame": {
+              if (typeof args.data !== "string") return fail("セーブデータが不正です");
+              saves.set(args.worldId, args.data);
+              var w2 = worlds.get(args.worldId);
+              if (w2) w2.updated_at = nowISO();
+              persist();
+              return ok({ ok: true });
+            }
+            default:
+              return fail("unknown action: " + action);
+          }
+        }
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : (input && input.url) || "";
+          var method = (init && init.method) || (typeof input !== "string" && input && input.method) || "GET";
+          var isActions = false;
+          try {
+            var u = new URL(url, window.location.href);
+            isActions = /(^|\/)actions$/.test(u.pathname);
+          } catch (e) { /* not a URL we handle */ }
+          if (isActions && String(method).toUpperCase() === "POST") {
+            var bodyText = init && typeof init.body === "string" ? init.body : "";
+            return ensureLoaded().then(function () {
+              var parsed = {};
+              try { parsed = JSON.parse(bodyText || "{}"); } catch (e) { /* empty body */ }
+              return handle(parsed.action, parsed.args);
+            });
+          }
+          return nativeFetch(input, init);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <div
+      data-generated-space-root=""
+      data-generated-space-slug="3dburotukuxing-sandobotukusugemu"
+    ></div>
+    <script async src="assets/game.js"></script>
+  </body>
+</html>
