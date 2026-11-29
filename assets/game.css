@@ -14,4 +14,9 @@
 .mc-invwrap{overflow-x:hidden}
 
 .mc-scroll{-webkit-overflow-scrolling:touch;transform:translateZ(0);backface-visibility:hidden}.mc-scroll button{touch-action:pan-y}
-.mc-titlebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:mc-slideshow 36s linear infinite}@keyframes mc-slideshow{0%{opacity:0;transform:scale(1.13) translateX(-1.6%)}5%{opacity:1}30%{opacity:1}35%,100%{opacity:0;transform:scale(1.13) translateX(1.6%)}}
+.mc-titlebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:mc-slideshow 36s linear infinite}@keyframes mc-slideshow{0%{opacity:0;transform:scale(1.13) translateX(-1.6%)}5%{opacity:1}30%{opacity:1}35%,100%{opacity:0;transform:scale(1.13) translateX(1.6%)}}.mc-ultann{animation:mcUlt 2.4s cubic-bezier(.16,.84,.3,1) forwards}
+@keyframes mcUlt{0%{transform:scale(2.8);opacity:0;filter:blur(7px)}14%{transform:scale(.94);opacity:1;filter:blur(0)}22%{transform:scale(1.04)}68%{opacity:1;transform:scale(1.07)}100%{transform:scale(1.16);opacity:0}}
+.mc-ultflash{background:radial-gradient(ellipse at center,rgba(255,64,64,.30),rgba(0,0,0,0) 65%);animation:mcUltFlash 2.4s ease-out forwards}
+@keyframes mcUltFlash{0%{opacity:0}12%{opacity:1}70%{opacity:.9}100%{opacity:0}}
+.mc-ultline{height:3px;background:linear-gradient(90deg,transparent,#ffd24d,#fff,#ffd24d,transparent);animation:mcUltLine 2.4s ease-out forwards}
+@keyframes mcUltLine{0%{transform:scaleX(0);opacity:0}16%{transform:scaleX(1);opacity:1}75%{opacity:1}100%{transform:scaleX(1.06);opacity:0}}
