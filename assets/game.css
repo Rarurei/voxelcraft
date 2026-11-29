@@ -2,3 +2,10 @@
 
 /* touch devices: hide keybind settings */
 @media (pointer:coarse){.mc-keybinds{display:none!important}}
+
+/* スマホ: レシピブックとインベントリを1画面にまとめる */
+@media (pointer:coarse){
+  .mc-invwrap{gap:0!important}
+  .mc-recipepanel{width:auto!important;border-bottom:none!important;box-shadow:inset 0 0 0 2px #c6c6c6!important}
+  .mc-invpanel{border-top:none!important}
+}
