@@ -12,3 +12,5 @@
   .mc-recipepanel>div.grid{max-height:40vh!important}
 }
 .mc-invwrap{overflow-x:hidden}
+
+.mc-scroll{-webkit-overflow-scrolling:touch;transform:translateZ(0);backface-visibility:hidden}.mc-scroll button{touch-action:pan-y}
