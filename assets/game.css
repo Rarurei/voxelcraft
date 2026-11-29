@@ -14,4 +14,4 @@
 .mc-invwrap{overflow-x:hidden}
 
 .mc-scroll{-webkit-overflow-scrolling:touch;transform:translateZ(0);backface-visibility:hidden}.mc-scroll button{touch-action:pan-y}
-.mc-titlebg{animation:mc-titlepan 46s ease-in-out infinite alternate;transform:scale(1.14)}@keyframes mc-titlepan{from{transform:scale(1.14) translateX(-1.6%)}to{transform:scale(1.14) translateX(1.6%)}}
+.mc-titlebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:mc-slideshow 36s linear infinite}@keyframes mc-slideshow{0%{opacity:0;transform:scale(1.13) translateX(-1.6%)}5%{opacity:1}30%{opacity:1}35%,100%{opacity:0;transform:scale(1.13) translateX(1.6%)}}
