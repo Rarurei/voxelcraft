@@ -11,3 +11,4 @@
   .mc-invwrap{max-height:96vh}
   .mc-recipepanel>div.grid{max-height:40vh!important}
 }
+.mc-invwrap{overflow-x:hidden}
