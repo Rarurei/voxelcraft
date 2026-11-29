@@ -9,5 +9,5 @@
 .mc-recipepanel{width:auto!important}
 @media (pointer:coarse){
   .mc-invwrap{max-height:96vh}
-  .mc-recipepanel>div.grid{max-height:20vh!important}
+  .mc-recipepanel>div.grid{max-height:40vh!important}
 }
